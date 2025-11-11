@@ -8,7 +8,7 @@
     <!-- Configuração específica da barra de navegação -->
     <ContentPage.Resources>
         <Style TargetType="NavigationPage">
-            <Setter Property="BarBackgroundColor" Value="#2563EB" />
+            <Setter Property="BarBackgroundColor" Value="#3B5A7A" />
             <Setter Property="BarTextColor" Value="White" />
             <Setter Property="IconColor" Value="White" />
         </Style>
@@ -17,46 +17,41 @@
     <Grid RowDefinitions="Auto, Auto, *" x:Name="MainLayout">
         
         <!-- Header com botões de scan -->
-        <Grid Row="0" Padding="20,20,20,10" ColumnDefinitions="*,Auto,Auto,Auto">
-            <Label Text="Dispositivos Bluetooth" TextColor="#2563EB" FontSize="24" FontAttributes="Bold" />
+        <Grid Row="0" Padding="20,20,20,10" ColumnDefinitions="*,Auto,Auto">
+            <VerticalStackLayout>
+                <Label Text="Procurar ESP32" TextColor="#3B5A7A" FontSize="24" FontAttributes="Bold" />
+                <Label Text="Toque na antena para buscar ou no reset se houver problemas" 
+                       TextColor="#64748B" 
+                       FontSize="14" 
+                       Margin="0,2,0,0"/>
+            </VerticalStackLayout>
             
-            <!-- Botão scan híbrido (normal) -->
-            <Button x:Name="ScanDevicesBtn" 
-                    Text="📡" 
-                    FontSize="18" 
+            <!-- Botão Reset Bluetooth -->
+            <Button x:Name="ResetBluetoothBtn" 
                     WidthRequest="45" 
                     HeightRequest="45" 
                     CornerRadius="22" 
-                    BackgroundColor="#2563EB" 
-                    TextColor="White" 
+                    BackgroundColor="#DC3545" 
                     Grid.Column="1"
-                    Margin="0,0,5,0"
-                    Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}" />
-                    
-            <!-- Botão teste BLE -->
-            <Button x:Name="TestBLEBtn" 
-                    Text="🔷" 
-                    FontSize="16" 
-                    WidthRequest="40" 
-                    HeightRequest="40" 
-                    CornerRadius="20" 
-                    BackgroundColor="#10B981" 
-                    TextColor="White" 
+                    Margin="0,0,10,0"
+                    Text="🔄"
+                    FontSize="18"
+                    TextColor="White"
+                    Clicked="OnResetBluetoothClicked"
+                    Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}"/>
+            
+            <!-- Botão scan ESP32 -->
+            <Button x:Name="ScanDevicesBtn" 
+                    WidthRequest="50" 
+                    HeightRequest="50" 
+                    CornerRadius="25" 
+                    BackgroundColor="#3B5A7A" 
                     Grid.Column="2"
-                    Margin="0,0,5,0"
-                    Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}" />
-                    
-            <!-- Botão teste Clássico -->
-            <Button x:Name="TestClassicBtn" 
-                    Text="🔶" 
-                    FontSize="16" 
-                    WidthRequest="40" 
-                    HeightRequest="40" 
-                    CornerRadius="20" 
-                    BackgroundColor="#F59E0B" 
-                    TextColor="White" 
-                    Grid.Column="3"
-                    Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}" />
+                    Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}">
+                <Button.ImageSource>
+                    <FileImageSource File="icon_fmi_lupa.png" />
+                </Button.ImageSource>
+            </Button>
         </Grid>
         
         <!-- Status do Scan -->
@@ -70,12 +65,12 @@
             <HorizontalStackLayout Spacing="10">
                 <ActivityIndicator x:Name="ScanIndicator" 
                                    IsRunning="False" 
-                                   Color="#2563EB" 
+                                   Color="#3B5A7A" 
                                    WidthRequest="20" 
                                    HeightRequest="20"/>
                 <Label x:Name="ScanStatusLabel" 
                        Text="Procurando dispositivos..." 
-                       TextColor="#2563EB" 
+                       TextColor="#3B5A7A" 
                        FontSize="14" 
                        VerticalOptions="Center"/>
             </HorizontalStackLayout>
@@ -90,7 +85,7 @@
                     <Label Text="🔗 Dispositivos Conectados" 
                            FontSize="18" 
                            FontAttributes="Bold" 
-                           TextColor="#2563EB" 
+                           TextColor="#3B5A7A" 
                            Margin="0,0,0,10"/>
                     
                     <CollectionView x:Name="ConnectedDevicesCollection" 
@@ -108,7 +103,7 @@
                                                CornerRadius="25" 
                                                BackgroundColor="#10B981" 
                                                Padding="8">
-                                            <Label Text="📱" 
+                                            <Label Text="{Binding DeviceIcon}" 
                                                    FontSize="20" 
                                                    TextColor="White" 
                                                    HorizontalOptions="Center" 
@@ -119,13 +114,21 @@
                                             <Label Text="{Binding Name}" 
                                                    FontSize="16" 
                                                    FontAttributes="Bold" 
-                                                   TextColor="#2563EB"/>
-                                            <Label Text="Conectado" 
-                                                   FontSize="12" 
-                                                   TextColor="#10B981"/>
+                                                   TextColor="#3B5A7A"/>
+                                            <HorizontalStackLayout Spacing="5">
+                                                <Label Text="✅ Conectado" 
+                                                       FontSize="12" 
+                                                       TextColor="#10B981"/>
+                                                <Label Text="|" 
+                                                       FontSize="12" 
+                                                       TextColor="#CBD5E1"/>
+                                                <Label Text="{Binding Address}" 
+                                                       FontSize="12" 
+                                                       TextColor="#94A3B8"/>
+                                            </HorizontalStackLayout>
                                         </VerticalStackLayout>
                                         <Button Text="⚙️" 
-                                                BackgroundColor="#2563EB" 
+                                                BackgroundColor="#3B5A7A" 
                                                 TextColor="White" 
                                                 CornerRadius="20" 
                                                 WidthRequest="40" 
@@ -143,7 +146,7 @@
                     <Label Text="📡 Dispositivos Disponíveis" 
                            FontSize="18" 
                            FontAttributes="Bold" 
-                           TextColor="#2563EB" 
+                           TextColor="#3B5A7A" 
                            Margin="0,20,0,10"/>
                     
                     <CollectionView x:Name="AvailableDevicesCollection" 
@@ -155,13 +158,17 @@
                                        Padding="15" 
                                        HasShadow="True" 
                                        Margin="0,0,0,10">
+                                    <Frame.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDeviceItemTapped"/>
+                                    </Frame.GestureRecognizers>
+                                    
                                     <HorizontalStackLayout Spacing="15">
                                         <Frame WidthRequest="50" 
                                                HeightRequest="50" 
                                                CornerRadius="25" 
-                                               BackgroundColor="#94A3B8" 
+                                               BackgroundColor="#3B5A7A" 
                                                Padding="8">
-                                            <Label Text="📱" 
+                                            <Label Text="{Binding DeviceIcon}" 
                                                    FontSize="20" 
                                                    TextColor="White" 
                                                    HorizontalOptions="Center" 
@@ -173,17 +180,23 @@
                                                    FontSize="16" 
                                                    FontAttributes="Bold" 
                                                    TextColor="#475569"/>
-                                            <Label Text="Disponível" 
-                                                   FontSize="12" 
-                                                   TextColor="#94A3B8"/>
+                                            <HorizontalStackLayout Spacing="5">
+                                                <Label Text="{Binding StatusText}" 
+                                                       FontSize="12" 
+                                                       TextColor="#94A3B8"/>
+                                                <Label Text="|" 
+                                                       FontSize="12" 
+                                                       TextColor="#CBD5E1"/>
+                                                <Label Text="{Binding SignalStrengthText}" 
+                                                       FontSize="12" 
+                                                       TextColor="#10B981"/>
+                                            </HorizontalStackLayout>
                                         </VerticalStackLayout>
-                                        <Button Text="🔗" 
-                                                BackgroundColor="#10B981" 
-                                                TextColor="White" 
-                                                CornerRadius="20" 
-                                                WidthRequest="40" 
-                                                HeightRequest="40" 
-                                                FontSize="16"/>
+                                        <Label Text="👆" 
+                                               FontSize="16"
+                                               TextColor="#94A3B8"
+                                               VerticalOptions="Center"
+                                               Margin="10,0"/>
                                     </HorizontalStackLayout>
                                 </Frame>
                             </DataTemplate>
@@ -215,5 +228,234 @@
                 
             </VerticalStackLayout>
         </ScrollView>
+        
+        <!-- Modal de Pareamento -->
+        <Grid x:Name="PairingModal" 
+              Grid.Row="0" 
+              Grid.RowSpan="3" 
+              BackgroundColor="#80000000" 
+              IsVisible="False">
+            
+            <!-- Background overlay com gesture para fechar -->
+            <BoxView BackgroundColor="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnModalBackgroundTapped"/>
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            
+            <!-- Container do modal -->
+            <Frame x:Name="PairingModalContent"
+                   BackgroundColor="White"
+                   CornerRadius="25"
+                   Padding="0"
+                   Margin="30"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Fill"
+                   HasShadow="True">
+                
+                <VerticalStackLayout Spacing="0">
+                    
+                    <!-- Header do modal -->
+                    <Grid BackgroundColor="#3B5A7A" 
+                          Padding="25,20"
+                          ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label x:Name="ModalDeviceName"
+                                   Text="Dispositivo Bluetooth" 
+                                   FontSize="20" 
+                                   FontAttributes="Bold"
+                                   TextColor="White"/>
+                            <Label x:Name="ModalDeviceAddress"
+                                   Text="00:00:00:00:00:00" 
+                                   FontSize="14"
+                                   TextColor="#E2E8F0"/>
+                        </VerticalStackLayout>
+                        
+                        <Label Grid.Column="1"
+                               x:Name="ModalDeviceIcon"
+                               Text="📱" 
+                               FontSize="32"
+                               VerticalOptions="Center"
+                               TextColor="White"/>
+                    </Grid>
+                    
+                    <!-- Animação de conexão -->
+                    <Grid Padding="30" MinimumHeightRequest="120">
+                        <!-- Ícone principal com animação -->
+                        <Ellipse x:Name="PulseCircle1"
+                                 Fill="#3B5A7A" 
+                                 Opacity="0.3"
+                                 WidthRequest="80" 
+                                 HeightRequest="80"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center"
+                                 IsVisible="False"/>
+                        
+                        <Ellipse x:Name="PulseCircle2"
+                                 Fill="#3B5A7A" 
+                                 Opacity="0.2"
+                                 WidthRequest="100" 
+                                 HeightRequest="100"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center"
+                                 IsVisible="False"/>
+                        
+                        <Frame BackgroundColor="#F1F5F9"
+                               CornerRadius="30"
+                               WidthRequest="60"
+                               HeightRequest="60"
+                               Padding="0"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               HasShadow="False">
+                            <Label x:Name="AnimationIcon"
+                                   Text="🔗" 
+                                   FontSize="24"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   TextColor="#3B5A7A"/>
+                        </Frame>
+                        
+                        <!-- Indicador de carregamento -->
+                        <ActivityIndicator x:Name="PairingIndicator"
+                                         IsVisible="False"
+                                         IsRunning="False"
+                                         Color="#3B5A7A"
+                                         WidthRequest="40"
+                                         HeightRequest="40"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Margin="0,80,0,0"/>
+                    </Grid>
+                    
+                    <!-- Status do pareamento -->
+                    <Label x:Name="PairingStatusLabel"
+                           Text="Deseja parear com este dispositivo?" 
+                           FontSize="16"
+                           HorizontalOptions="Center"
+                           TextColor="#64748B"
+                           Margin="20,0,20,25"/>
+                    
+                    <!-- Botões de ação -->
+                    <Grid ColumnDefinitions="*,*" 
+                          Padding="25,0,25,25" 
+                          ColumnSpacing="15">
+                        
+                        <Button x:Name="CancelPairingBtn"
+                                Grid.Column="0"
+                                Text="✖️ Cancelar"
+                                BackgroundColor="#EF4444"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="15"
+                                HeightRequest="50"
+                                Clicked="OnCancelPairingClicked"/>
+                        
+                        <Button x:Name="ConfirmPairingBtn"
+                                Grid.Column="1"
+                                Text="🔗 Parear"
+                                BackgroundColor="#10B981"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="15"
+                                HeightRequest="50"
+                                Clicked="OnConfirmPairingClicked"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
+
+        <!-- Modal de Confirmação de Pareamento -->
+        <Grid x:Name="PairingConfirmationModal" 
+              IsVisible="False"
+              BackgroundColor="#80000000"
+              ZIndex="1000">
+            <Frame BackgroundColor="White"
+                   CornerRadius="20"
+                   Margin="40"
+                   Padding="30"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"
+                   HasShadow="True">
+                <VerticalStackLayout Spacing="20">
+                    
+                    <!-- Ícone e Título -->
+                    <Label Text="🔐"
+                           FontSize="48"
+                           HorizontalOptions="Center"/>
+                    
+                    <Label Text="Confirmar Pareamento"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="#1F2937"/>
+                    
+                    <!-- Nome do Dispositivo -->
+                    <Label x:Name="PairingDeviceNameLabel"
+                           Text="ESP32-Device"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="#3B5A7A"/>
+                    
+                    <!-- Código de Confirmação -->
+                    <Frame BackgroundColor="#F3F4F6"
+                           CornerRadius="10"
+                           Padding="15"
+                           HasShadow="False">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Código de Pareamento:"
+                                   FontSize="14"
+                                   TextColor="#6B7280"
+                                   HorizontalOptions="Center"/>
+                            
+                            <Label x:Name="PairingCodeLabel"
+                                   Text="123456"
+                                   FontSize="32"
+                                   FontAttributes="Bold"
+                                   FontFamily="Courier"
+                                   TextColor="#1F2937"
+                                   HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <!-- Mensagem de Confirmação -->
+                    <Label x:Name="PairingMessageLabel"
+                           Text="Verifique se este código aparece no dispositivo ESP32 e confirme o pareamento."
+                           FontSize="14"
+                           TextColor="#6B7280"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center"/>
+                    
+                    <!-- Botões de Ação -->
+                    <Grid ColumnDefinitions="*,10,*" Margin="0,10,0,0">
+                        <Button x:Name="RejectPairingBtn"
+                                Grid.Column="0"
+                                Text="❌ Rejeitar"
+                                BackgroundColor="#EF4444"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="15"
+                                HeightRequest="50"
+                                Clicked="OnRejectPairingClicked"/>
+                        
+                        <Button x:Name="AcceptPairingBtn"
+                                Grid.Column="2"
+                                Text="✅ Confirmar"
+                                BackgroundColor="#10B981"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="15"
+                                HeightRequest="50"
+                                Clicked="OnAcceptPairingClicked"/>
+                    </Grid>
+                    
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
     </Grid>
 </ContentPage>

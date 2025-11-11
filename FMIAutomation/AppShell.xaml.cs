@@ -17,6 +17,7 @@ public partial class AppShell : Shell
 		   Routing.RegisterRoute("PreferencesPage", typeof(PreferencesPage));
 		   Routing.RegisterRoute("devicecontrol", typeof(DeviceControlPage));
 		   Routing.RegisterRoute("bluetoothscan", typeof(BluetoothDevicesPage));
+		   Routing.RegisterRoute("esp32wifi", typeof(ESP32WiFiConfigPage));
 		   
 		   // Interceptar navegação para logout
 		   Navigating += OnShellNavigating;

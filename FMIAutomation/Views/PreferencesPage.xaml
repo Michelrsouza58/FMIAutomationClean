@@ -12,7 +12,7 @@
     <!-- Configuração específica da barra de navegação -->
     <ContentPage.Resources>
         <Style TargetType="NavigationPage">
-            <Setter Property="BarBackgroundColor" Value="#2563EB" />
+            <Setter Property="BarBackgroundColor" Value="#3B5A7A" />
             <Setter Property="BarTextColor" Value="White" />
             <Setter Property="IconColor" Value="White" />
         </Style>

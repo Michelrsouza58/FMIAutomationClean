@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FMIAutomation.Views.ESP32WiFiConfigPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Configurar WiFi - ESP32"
+             BackgroundColor="White">
+    
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="25">
+            
+            <!-- Header -->
+            <Frame BackgroundColor="#3B5A7A" CornerRadius="10" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="📶 Configuração WiFi" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="White" 
+                           HorizontalOptions="Center" />
+                    <Label x:Name="DeviceNameLabel" 
+                           Text="ESP32 Device" 
+                           FontSize="16" 
+                           TextColor="White" 
+                           HorizontalOptions="Center" 
+                           Opacity="0.8" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Informações do Status -->
+            <Frame BackgroundColor="#F8F9FA" BorderColor="#E9ECEF" HasShadow="False" CornerRadius="8" Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Status da Conexão" FontSize="16" FontAttributes="Bold" TextColor="#495057" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Ellipse x:Name="StatusIndicator" 
+                                 WidthRequest="12" 
+                                 HeightRequest="12" 
+                                 Fill="#28a745" />
+                        <Label x:Name="StatusLabel" 
+                               Text="Conectado via BLE" 
+                               FontSize="14" 
+                               TextColor="#495057" 
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Configuração WiFi -->
+            <Frame BackgroundColor="White" BorderColor="#3B5A7A" HasShadow="True" CornerRadius="10" Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Credenciais WiFi" FontSize="18" FontAttributes="Bold" TextColor="#3B5A7A" />
+                    
+                    <!-- SSID -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Nome da Rede (SSID)" FontSize="14" TextColor="#495057" FontAttributes="Bold" />
+                        <Frame BackgroundColor="#F8F9FA" BorderColor="#DEE2E6" HasShadow="False" CornerRadius="5" Padding="0">
+                            <HorizontalStackLayout Spacing="10" Padding="10">
+                                <Label Text="📶" FontSize="16" VerticalOptions="Center" />
+                                <Entry x:Name="SSIDEntry" 
+                                       Placeholder="Digite o nome da rede WiFi"
+                                       BackgroundColor="Transparent"
+                                       TextColor="#495057"
+                                       PlaceholderColor="#6C757D"
+                                       HorizontalOptions="FillAndExpand" />
+                            </HorizontalStackLayout>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Password -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Senha da Rede" FontSize="14" TextColor="#495057" FontAttributes="Bold" />
+                        <Frame BackgroundColor="#F8F9FA" BorderColor="#DEE2E6" HasShadow="False" CornerRadius="5" Padding="0">
+                            <HorizontalStackLayout Spacing="10" Padding="10">
+                                <Label Text="🔐" FontSize="16" VerticalOptions="Center" />
+                                <Entry x:Name="PasswordEntry" 
+                                       Placeholder="Digite a senha da rede WiFi"
+                                       IsPassword="True"
+                                       BackgroundColor="Transparent"
+                                       TextColor="#495057"
+                                       PlaceholderColor="#6C757D"
+                                       HorizontalOptions="FillAndExpand" />
+                                <Button x:Name="ShowPasswordButton"
+                                        Text="👁"
+                                        FontSize="16"
+                                        BackgroundColor="Transparent"
+                                        TextColor="#6C757D"
+                                        Padding="5"
+                                        Clicked="OnShowPasswordClicked" />
+                            </HorizontalStackLayout>
+                        </Frame>
+                    </VerticalStackLayout>
+
+                    <!-- Mostrar Senha -->
+                    <HorizontalStackLayout Spacing="10">
+                        <CheckBox x:Name="ShowPasswordCheckBox" 
+                                  Color="#3B5A7A"
+                                  CheckedChanged="OnShowPasswordChanged" />
+                        <Label Text="Mostrar senha" 
+                               FontSize="14" 
+                               TextColor="#6C757D" 
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Configurações Avançadas -->
+            <Frame BackgroundColor="White" BorderColor="#E9ECEF" HasShadow="False" CornerRadius="10" Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="⚙️ Configurações Avançadas" FontSize="16" FontAttributes="Bold" TextColor="#495057" VerticalOptions="Center" />
+                        <Switch x:Name="AdvancedSwitch" 
+                                OnColor="#3B5A7A" 
+                                ThumbColor="White"
+                                Toggled="OnAdvancedToggled" />
+                    </HorizontalStackLayout>
+                    
+                    <VerticalStackLayout x:Name="AdvancedPanel" Spacing="10" IsVisible="False">
+                        <Label Text="IP Estático (Opcional)" FontSize="14" TextColor="#6C757D" />
+                        <Entry x:Name="StaticIPEntry" 
+                               Placeholder="ex: 192.168.1.100"
+                               BackgroundColor="#F8F9FA"
+                               TextColor="#495057" />
+                        
+                        <Label Text="Gateway (Opcional)" FontSize="14" TextColor="#6C757D" />
+                        <Entry x:Name="GatewayEntry" 
+                               Placeholder="ex: 192.168.1.1"
+                               BackgroundColor="#F8F9FA"
+                               TextColor="#495057" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Progress Indicator -->
+            <Frame x:Name="ProgressFrame" 
+                   BackgroundColor="#FFF3CD" 
+                   BorderColor="#FFEAA7" 
+                   CornerRadius="8" 
+                   Padding="15" 
+                   IsVisible="False">
+                <HorizontalStackLayout Spacing="15">
+                    <ActivityIndicator x:Name="ConfigProgress" 
+                                       Color="#3B5A7A" 
+                                       VerticalOptions="Center" />
+                    <Label x:Name="ProgressLabel" 
+                           Text="Configurando WiFi no ESP32..." 
+                           FontSize="14" 
+                           TextColor="#856404" 
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Frame>
+
+            <!-- Botões de Ação -->
+            <VerticalStackLayout Spacing="10">
+                <Button x:Name="ConfigureButton"
+                        Text="📶 Configurar WiFi no ESP32"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        BackgroundColor="#3B5A7A"
+                        TextColor="White"
+                        CornerRadius="8"
+                        HeightRequest="50"
+                        Clicked="OnConfigureWiFiClicked" />
+
+                <Button x:Name="TestConnectionButton"
+                        Text="🔍 Testar Conexão WiFi"
+                        FontSize="14"
+                        BackgroundColor="Transparent"
+                        TextColor="#3B5A7A"
+                        BorderColor="#3B5A7A"
+                        BorderWidth="1"
+                        CornerRadius="8"
+                        HeightRequest="45"
+                        IsVisible="False"
+                        Clicked="OnTestConnectionClicked" />
+
+                <Button x:Name="CancelButton"
+                        Text="❌ Cancelar"
+                        FontSize="14"
+                        BackgroundColor="Transparent"
+                        TextColor="#DC3545"
+                        BorderColor="#DC3545"
+                        BorderWidth="1"
+                        CornerRadius="8"
+                        HeightRequest="45"
+                        Clicked="OnCancelClicked" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

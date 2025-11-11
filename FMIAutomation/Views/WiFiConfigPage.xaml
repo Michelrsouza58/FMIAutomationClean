@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FMIAutomation.Views.WiFiConfigPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Configurar WiFi"
+             BackgroundColor="#F5F7FA">
+
+    <ScrollView>
+        <StackLayout Padding="20" Spacing="20">
+            
+            <!-- Título -->
+            <Frame BackgroundColor="#3B5A7A" 
+                   CornerRadius="15" 
+                   Padding="20"
+                   HasShadow="True">
+                <StackLayout>
+                    <Label Text="📶 Configuração WiFi" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="White" 
+                           HorizontalOptions="Center"/>
+                    <Label x:Name="DeviceNameLabel"
+                           Text="Dispositivo: ESP32"
+                           FontSize="16" 
+                           TextColor="#E8F4FD" 
+                           HorizontalOptions="Center"
+                           Margin="0,5,0,0"/>
+                </StackLayout>
+            </Frame>
+
+            <!-- Status da Conexão do Celular -->
+            <Frame BackgroundColor="White" 
+                   CornerRadius="10" 
+                   Padding="15"
+                   HasShadow="True">
+                <StackLayout>
+                    <Label Text="📱 Status do Celular" 
+                           FontSize="18" 
+                           FontAttributes="Bold" 
+                           TextColor="#3B5A7A"/>
+                    
+                    <StackLayout x:Name="ConnectedLayout" IsVisible="False">
+                        <Label Text="✅ Conectado ao WiFi" 
+                               FontSize="16" 
+                               TextColor="#28a745" 
+                               FontAttributes="Bold"/>
+                        <Label x:Name="CurrentNetworkLabel"
+                               Text="Rede atual: MinhaRede"
+                               FontSize="14" 
+                               TextColor="#6c757d"
+                               Margin="0,5,0,0"/>
+                    </StackLayout>
+                    
+                    <StackLayout x:Name="DisconnectedLayout" IsVisible="True">
+                        <Label Text="❌ Não conectado ao WiFi" 
+                               FontSize="16" 
+                               TextColor="#dc3545" 
+                               FontAttributes="Bold"/>
+                        <Label Text="Por favor, conecte-se a uma rede WiFi primeiro" 
+                               FontSize="14" 
+                               TextColor="#6c757d"
+                               Margin="0,5,0,0"/>
+                        <Button x:Name="RefreshStatusButton"
+                                Text="🔄 Verificar Novamente"
+                                BackgroundColor="#3B5A7A"
+                                TextColor="White"
+                                CornerRadius="8"
+                                Margin="0,10,0,0"
+                                Clicked="OnRefreshStatusClicked"/>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- Configuração WiFi -->
+            <Frame BackgroundColor="White" 
+                   CornerRadius="10" 
+                   Padding="15"
+                   HasShadow="True"
+                   x:Name="WiFiConfigFrame"
+                   IsVisible="False">
+                <StackLayout Spacing="15">
+                    <Label Text="🔧 Configurar ESP32" 
+                           FontSize="18" 
+                           FontAttributes="Bold" 
+                           TextColor="#3B5A7A"/>
+
+                    <!-- Nome da Rede -->
+                    <StackLayout>
+                        <Label Text="Nome da Rede (SSID)" 
+                               FontSize="16" 
+                               TextColor="#3B5A7A" 
+                               FontAttributes="Bold"/>
+                        <Entry x:Name="SSIDEntry"
+                               Placeholder="Nome da rede WiFi"
+                               BackgroundColor="#F8F9FA"
+                               TextColor="#3B5A7A"
+                               PlaceholderColor="#6c757d"
+                               IsReadOnly="True"/>
+                    </StackLayout>
+
+                    <!-- Senha -->
+                    <StackLayout>
+                        <Label Text="Senha da Rede" 
+                               FontSize="16" 
+                               TextColor="#3B5A7A" 
+                               FontAttributes="Bold"/>
+                        <Entry x:Name="PasswordEntry"
+                               Placeholder="Digite a senha da rede WiFi"
+                               IsPassword="True"
+                               BackgroundColor="White"
+                               TextColor="#3B5A7A"
+                               PlaceholderColor="#6c757d"/>
+                    </StackLayout>
+
+                    <!-- Botão Conectar -->
+                    <Button x:Name="ConnectButton"
+                            Text="🔗 Conectar ESP32 ao WiFi"
+                            BackgroundColor="#3B5A7A"
+                            TextColor="White"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="50"
+                            Margin="0,10,0,0"
+                            Clicked="OnConnectClicked"/>
+
+                    <!-- Status da Configuração -->
+                    <Label x:Name="StatusLabel"
+                           Text=""
+                           FontSize="14"
+                           HorizontalOptions="Center"
+                           IsVisible="False"/>
+                </StackLayout>
+            </Frame>
+
+            <!-- Botão Voltar -->
+            <Button x:Name="BackButton"
+                    Text="⬅️ Voltar"
+                    BackgroundColor="#6c757d"
+                    TextColor="White"
+                    CornerRadius="8"
+                    Margin="0,20,0,0"
+                    Clicked="OnBackClicked"/>
+
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

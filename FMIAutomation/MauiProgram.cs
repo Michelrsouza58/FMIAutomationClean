@@ -19,6 +19,9 @@ public static class MauiProgram
 		
 		System.Diagnostics.Debug.WriteLine("[MauiProgram] Fontes configuradas");
 
+
+
+
 		// Adicionando serviços essenciais gradualmente
 		System.Diagnostics.Debug.WriteLine("[MauiProgram] Registrando serviços essenciais...");
 		
@@ -33,7 +36,12 @@ public static class MauiProgram
 		// Serviços de Bluetooth e Permissões
 		builder.Services.AddSingleton<IPermissionService, PermissionService>();
 		builder.Services.AddSingleton<IBluetoothService, BluetoothService>();
-		System.Diagnostics.Debug.WriteLine("[MauiProgram] Serviços Bluetooth registrados");
+		builder.Services.AddSingleton<IDeviceStorageService, DeviceStorageService>();
+		
+#if ANDROID
+		builder.Services.AddSingleton<IBluetoothPairingService, FMIAutomation.Platforms.Android.Services.AndroidBluetoothPairingService>();
+#endif
+		System.Diagnostics.Debug.WriteLine("[MauiProgram] Serviços Bluetooth e Storage registrados");
 		
 		// Páginas
 		builder.Services.AddTransient<MainPage>();

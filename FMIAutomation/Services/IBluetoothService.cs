@@ -66,6 +66,26 @@ namespace FMIAutomation.Services
         Task<bool> UnpairDeviceAsync(BluetoothDevice device);
         
         /// <summary>
+        /// Inicia o processo de pareamento entre dois dispositivos específicos
+        /// </summary>
+        Task<bool> PairDevicesAsync(BluetoothDevice device1, BluetoothDevice device2);
+        
+        /// <summary>
+        /// Verifica se dois dispositivos podem se parear
+        /// </summary>
+        Task<bool> CanDevicesPairAsync(BluetoothDevice device1, BluetoothDevice device2);
+        
+        /// <summary>
+        /// Torna o dispositivo atual descobrível por outros dispositivos
+        /// </summary>
+        Task<bool> MakeDiscoverableAsync(int durationSeconds = 120);
+        
+        /// <summary>
+        /// Para de tornar o dispositivo descobrível
+        /// </summary>
+        Task<bool> StopDiscoverableAsync();
+        
+        /// <summary>
         /// Evento disparado quando um novo dispositivo é descoberto
         /// </summary>
         event EventHandler<BluetoothDevice>? DeviceDiscovered;
@@ -79,5 +99,20 @@ namespace FMIAutomation.Services
         /// Evento disparado quando o status de conexão de um dispositivo muda
         /// </summary>
         event EventHandler<BluetoothDevice>? DeviceConnectionChanged;
+        
+        /// <summary>
+        /// Evento disparado quando uma primeira conexão com ESP32 é estabelecida
+        /// </summary>
+        event EventHandler<BluetoothDevice>? FirstConnectionEstablished;
+        
+        /// <summary>
+        /// Evento disparado para mostrar configuração WiFi
+        /// </summary>
+        event EventHandler<BluetoothDevice>? ShowWiFiConfig;
+        
+        /// <summary>
+        /// Reseta completamente a conexão Bluetooth (limpa cache, desconecta dispositivos)
+        /// </summary>
+        Task ResetBluetoothConnectionAsync();
     }
 }

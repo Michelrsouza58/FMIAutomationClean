@@ -32,6 +32,9 @@ namespace FMIAutomation
                 {
                     System.Diagnostics.Debug.WriteLine("[MainPage] ERRO: EntrarBtn é null após InitializeComponent!");
                 }
+
+                // Carregar credenciais salvas se "lembrar-me" estiver ativo
+                _ = LoadSavedCredentialsAsync();
             }
             catch (Exception ex)
             {
@@ -148,6 +151,24 @@ namespace FMIAutomation
 					await Microsoft.Maui.Storage.SecureStorage.SetAsync("login_time", DateTime.UtcNow.Ticks.ToString());
 					await Microsoft.Maui.Storage.SecureStorage.SetAsync("user_email", email);
 					
+					// Gerenciar "Lembrar-me"
+					if (LembrarCheck?.IsChecked == true)
+					{
+						// Salvar credenciais para próximo login
+						await Microsoft.Maui.Storage.SecureStorage.SetAsync("saved_email", email);
+						await Microsoft.Maui.Storage.SecureStorage.SetAsync("saved_password", senha);
+						await Microsoft.Maui.Storage.SecureStorage.SetAsync("remember_me", "true");
+						System.Diagnostics.Debug.WriteLine("[LOGIN] Credenciais salvas - Lembrar-me ativo");
+					}
+					else
+					{
+						// Remover credenciais salvas se "lembrar-me" não estiver marcado
+						Microsoft.Maui.Storage.SecureStorage.Remove("saved_email");
+						Microsoft.Maui.Storage.SecureStorage.Remove("saved_password");
+						Microsoft.Maui.Storage.SecureStorage.Remove("remember_me");
+						System.Diagnostics.Debug.WriteLine("[LOGIN] Credenciais removidas - Lembrar-me desativo");
+					}
+					
 					System.Diagnostics.Debug.WriteLine($"[LOGIN] Email salvo no SecureStorage: '{email}'");
 					
 					// Inicia o controle de sessão
@@ -197,11 +218,18 @@ namespace FMIAutomation
 			ConfirmarSenhaEntry.IsVisible = false;
 			LembrarStackLayout.IsVisible = true;
 
-			// Limpar campos
+			// Limpar apenas campos do cadastro (não limpar email/senha se lembrar-me estiver ativo)
 			NomeEntry.Text = string.Empty;
 			ConfirmarEmailEntry.Text = string.Empty;
 			TelefoneEntry.Text = string.Empty;
 			ConfirmarSenhaEntry.Text = string.Empty;
+			
+			// Só limpar email e senha se "lembrar-me" não estiver marcado
+			if (LembrarCheck?.IsChecked != true)
+			{
+				EmailEntry.Text = string.Empty;
+				SenhaEntry.Text = string.Empty;
+			}
 		}
 
 		private void ShowCadastro()
@@ -248,6 +276,36 @@ namespace FMIAutomation
 			catch (Exception ex)
 			{
 				System.Diagnostics.Debug.WriteLine($"[MainPage] Erro ao iniciar sessão (não crítico): {ex.Message}");
+			}
+		}
+
+		private async Task LoadSavedCredentialsAsync()
+		{
+			try
+			{
+				// Verificar se "lembrar-me" estava ativo
+				string rememberMe = await Microsoft.Maui.Storage.SecureStorage.GetAsync("remember_me") ?? string.Empty;
+				
+				if (rememberMe == "true")
+				{
+					// Carregar credenciais salvas
+					string savedEmail = await Microsoft.Maui.Storage.SecureStorage.GetAsync("saved_email") ?? string.Empty;
+					string savedPassword = await Microsoft.Maui.Storage.SecureStorage.GetAsync("saved_password") ?? string.Empty;
+					
+					if (!string.IsNullOrWhiteSpace(savedEmail) && !string.IsNullOrWhiteSpace(savedPassword))
+					{
+						// Preencher os campos
+						EmailEntry.Text = savedEmail;
+						SenhaEntry.Text = savedPassword;
+						LembrarCheck.IsChecked = true;
+						
+						System.Diagnostics.Debug.WriteLine($"[MainPage] Credenciais carregadas para: {savedEmail}");
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				System.Diagnostics.Debug.WriteLine($"[MainPage] Erro ao carregar credenciais salvas: {ex.Message}");
 			}
 		}
 	}

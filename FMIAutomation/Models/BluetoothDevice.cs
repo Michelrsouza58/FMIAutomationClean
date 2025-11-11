@@ -36,6 +36,10 @@ namespace FMIAutomation.Models
                     _isPaired = value;
                     OnPropertyChanged(nameof(IsPaired));
                     OnPropertyChanged(nameof(StatusText));
+                    OnPropertyChanged(nameof(ConnectionIcon));
+                    OnPropertyChanged(nameof(PairButtonText));
+                    OnPropertyChanged(nameof(PairButtonColor));
+                    OnPropertyChanged(nameof(CanPair));
                 }
             }
         }
@@ -51,6 +55,9 @@ namespace FMIAutomation.Models
                     OnPropertyChanged(nameof(IsConnected));
                     OnPropertyChanged(nameof(StatusText));
                     OnPropertyChanged(nameof(ConnectionStatusColor));
+                    OnPropertyChanged(nameof(ConnectionIcon));
+                    OnPropertyChanged(nameof(ConnectButtonText));
+                    OnPropertyChanged(nameof(ConnectButtonColor));
                 }
             }
         }
@@ -105,6 +112,71 @@ namespace FMIAutomation.Models
                     BluetoothDeviceType.Wearable => "⌚",
                     _ => "📶"
                 };
+            }
+        }
+        
+        public string SignalIcon 
+        { 
+            get 
+            {
+                if (SignalStrength >= -50) return "📶";
+                if (SignalStrength >= -60) return "📵";
+                if (SignalStrength >= -70) return "📵";
+                return "🚫";
+            }
+        }
+        
+        public string ConnectionIcon 
+        { 
+            get 
+            {
+                if (IsConnected) return "🟢";
+                if (IsPaired) return "🔵";
+                return "⚪";
+            }
+        }
+        
+        public string PairButtonText 
+        { 
+            get 
+            {
+                if (IsPaired) return "✅ Pareado";
+                return "🔗 Parear";
+            }
+        }
+        
+        public Color PairButtonColor 
+        { 
+            get 
+            {
+                if (IsPaired) return Colors.Green;
+                return Colors.Orange;
+            }
+        }
+        
+        public string ConnectButtonText 
+        { 
+            get 
+            {
+                if (IsConnected) return "🔌 Desconectar";
+                return "🔗 Conectar";
+            }
+        }
+        
+        public Color ConnectButtonColor 
+        { 
+            get 
+            {
+                if (IsConnected) return Colors.Red;
+                return Colors.Blue;
+            }
+        }
+        
+        public bool CanPair 
+        { 
+            get 
+            {
+                return !IsPaired;
             }
         }
         

@@ -3,6 +3,8 @@ using System.Collections.ObjectModel;
 using Plugin.BLE;
 using Plugin.BLE.Abstractions.Contracts;
 using Plugin.BLE.Abstractions.EventArgs;
+using Plugin.BLE.Abstractions.Exceptions;
+using System.Text;
 
 #if ANDROID
 using InTheHand.Net.Sockets;
@@ -17,11 +19,21 @@ namespace FMIAutomation.Services
         private readonly IPermissionService _permissionService;
         private readonly IBluetoothLE _ble;
         private readonly IAdapter _adapter;
+        
+        // Eventos necessários pela interface
+        public event EventHandler<BluetoothDevice> FirstConnectionEstablished;
+        public event EventHandler<BluetoothDevice> ShowWiFiConfig;
         private ObservableCollection<BluetoothDevice> _discoveredDevices;
         private ObservableCollection<BluetoothDevice> _pairedDevices;
         private bool _isScanning;
         private CancellationTokenSource? _scanCancellationTokenSource;
         private CancellationTokenSource? _classicScanCancellationTokenSource;
+        
+        // Variáveis para conexão BLE REAL
+        private IDevice? _connectedBleDevice;
+        private IService? _esp32Service;
+        private ICharacteristic? _wifiCharacteristic;
+        private readonly Dictionary<string, IDevice> _discoveredBleDevices = new();
         
         public event EventHandler<BluetoothDevice>? DeviceDiscovered;
         public event EventHandler<bool>? ScanStatusChanged;
@@ -78,6 +90,10 @@ namespace FMIAutomation.Services
             {
                 var device = e.Device;
                 System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Dispositivo BLE encontrado: {device.Name ?? "Desconhecido"} - {device.Id}");
+                
+                // ARMAZENAR DISPOSITIVO BLE REAL para conexão posterior
+                var deviceKey = device.Id.ToString();
+                _discoveredBleDevices[deviceKey] = device;
                 
                 // Converter dispositivo BLE para nosso modelo
                 var bluetoothDevice = new BluetoothDevice
@@ -585,20 +601,174 @@ namespace FMIAutomation.Services
         {
             try
             {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Conectando com {device.Name}...");
+                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-CONNECT] � INICIANDO CONEXÃO BLE REAL com {device.Name} ({device.Address})...");
                 
-                // Simula processo de conexão
-                await Task.Delay(1500);
+                // Para dispositivos ESP32/FMI, conexão BLE REAL
+                if (device.Name?.Contains("FMI") == true || device.Name?.Contains("ESP32") == true)
+                {
+                    return await ConnectToEsp32RealBle(device);
+                }
+                else 
+                {
+                    System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-CONNECT] 📱 Dispositivo padrão - Conexão simulada");
+                    await Task.Delay(1500);
+                }
                 
                 device.IsConnected = true;
                 DeviceConnectionChanged?.Invoke(this, device);
                 
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Conectado com sucesso: {device.Name}");
+                // Se é ESP32/FMI, disparar eventos para WiFi config
+                if (device.Name?.Contains("FMI") == true || device.Name?.Contains("ESP32") == true)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-CONNECT] 🚀 Disparando eventos para configuração WiFi...");
+                    FirstConnectionEstablished?.Invoke(this, device);
+                    ShowWiFiConfig?.Invoke(this, device);
+                }
+                
+                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-CONNECT] ✅ Conexão estabelecida com sucesso: {device.Name}");
                 return true;
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao conectar dispositivo: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-CONNECT] ❌ Erro ao conectar dispositivo: {ex.Message}");
+                return false;
+            }
+        }
+
+        private async Task<bool> ConnectToEsp32RealBle(BluetoothDevice device)
+        {
+            try
+            {
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🚀 INICIANDO CONEXÃO BLE REAL ao ESP32: {device.Name}");
+                
+                // 1. Procurar dispositivo BLE real na lista
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🔍 Procurando dispositivo BLE real na lista descobertos...");
+                
+                IDevice? bleDevice = null;
+                foreach (var kvp in _discoveredBleDevices)
+                {
+                    var deviceId = kvp.Key.Replace("-", "").ToUpper();
+                    var searchAddress = device.Address?.Replace(":", "").Replace("-", "").ToUpper() ?? "";
+                    
+                    if (deviceId.Contains(searchAddress) || searchAddress.Contains(deviceId) || 
+                        kvp.Value.Name?.Contains("FMI") == true || kvp.Value.Name?.Contains("ESP32") == true)
+                    {
+                        bleDevice = kvp.Value;
+                        break;
+                    }
+                }
+
+                if (bleDevice == null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ❌ Dispositivo BLE não encontrado na lista de descobertos");
+                    return false;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🎯 Dispositivo BLE encontrado: {bleDevice.Name} ({bleDevice.Id})");
+
+                // 2. CONECTAR REALMENTE via BLE
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🔗 CONECTANDO via Plugin.BLE...");
+                
+                using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
+                {
+                    await _adapter.ConnectToDeviceAsync(bleDevice);
+                }
+
+                // 3. Verificar se conectou
+                if (bleDevice.State != Plugin.BLE.Abstractions.DeviceState.Connected)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ❌ Falha na conexão BLE. Estado: {bleDevice.State}");
+                    return false;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🎉 CONEXÃO BLE REAL ESTABELECIDA!");
+                _connectedBleDevice = bleDevice;
+
+                // 4. Descobrir serviços REAIS do ESP32
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📋 Descobrindo serviços BLE reais...");
+                var services = await bleDevice.GetServicesAsync();
+                
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🔧 Serviços encontrados: {services.Count}");
+                foreach (var service in services)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📡 Serviço: {service.Id}");
+                    
+                    // Procurar características
+                    try 
+                    {
+                        var characteristics = await service.GetCharacteristicsAsync();
+                        System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🔗 Características no serviço {service.Id}: {characteristics.Count}");
+                        
+                        foreach (var characteristic in characteristics)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📝 Característica: {characteristic.Id} - Propriedades: {characteristic.Properties}");
+                        }
+                        
+                        // Armazenar primeira característica para WiFi (exemplo)
+                        if (_wifiCharacteristic == null && characteristics.Count > 0)
+                        {
+                            _wifiCharacteristic = characteristics.First();
+                            System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ✅ Característica WiFi selecionada: {_wifiCharacteristic.Id}");
+                        }
+                    }
+                    catch (Exception charEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ⚠️ Erro ao ler características do serviço {service.Id}: {charEx.Message}");
+                    }
+                }
+
+                // 5. Testar comunicação REAL
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🧪 Testando comunicação real com ESP32...");
+                
+                if (_wifiCharacteristic != null)
+                {
+                    try 
+                    {
+                        // Tentar ler dados do ESP32
+                        if (_wifiCharacteristic.CanRead)
+                        {
+                            var readResult = await _wifiCharacteristic.ReadAsync();
+                            System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📥 Dados lidos do ESP32: {readResult.data.Length} bytes");
+                        }
+                        
+                        // Tentar escrever dados no ESP32
+                        if (_wifiCharacteristic.CanWrite)
+                        {
+                            var testData = Encoding.UTF8.GetBytes("TEST_CONNECTION");
+                            await _wifiCharacteristic.WriteAsync(testData);
+                            System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📤 Dados enviados para ESP32: TEST_CONNECTION");
+                        }
+                    }
+                    catch (Exception commEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ⚠️ Erro na comunicação teste: {commEx.Message}");
+                    }
+                }
+
+                // 6. Marcar como conectado e disparar eventos
+                device.IsConnected = true;
+                DeviceConnectionChanged?.Invoke(this, device);
+                
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 🚀 Disparando eventos para configuração WiFi...");
+                FirstConnectionEstablished?.Invoke(this, device);
+                ShowWiFiConfig?.Invoke(this, device);
+                
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ✅ CONEXÃO BLE REAL COMPLETADA COM SUCESSO!");
+                return true;
+            }
+            catch (DeviceConnectionException dcEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ❌ Erro de conexão BLE: {dcEx.Message}");
+                return false;
+            }
+            catch (TimeoutException)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ⏰ Timeout na conexão BLE (15s)");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] ❌ Erro inesperado: {ex.Message}");
                 return false;
             }
         }
@@ -674,6 +844,49 @@ namespace FMIAutomation.Services
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao fazer dispose: {ex.Message}");
+            }
+        }
+
+        // Métodos adicionais necessários pela interface
+        public async Task<bool> PairDevicesAsync(BluetoothDevice device1, BluetoothDevice device2)
+        {
+            return await Task.FromResult(false);
+        }
+
+        public async Task<bool> CanDevicesPairAsync(BluetoothDevice device1, BluetoothDevice device2)
+        {
+            return await Task.FromResult(false);
+        }
+
+        public async Task<bool> MakeDiscoverableAsync(int durationSeconds = 120)
+        {
+            return await Task.FromResult(false);
+        }
+
+        public async Task<bool> StopDiscoverableAsync()
+        {
+            return await Task.FromResult(false);
+        }
+
+        public async Task ResetBluetoothConnectionAsync()
+        {
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("[BLUETOOTH-RESET] 🔄 Reset Bluetooth solicitado");
+                
+                if (_isScanning)
+                {
+                    await StopScanAsync();
+                }
+                
+                _discoveredDevices.Clear();
+                _pairedDevices.Clear();
+                
+                System.Diagnostics.Debug.WriteLine("[BLUETOOTH-RESET] ✅ Reset concluído");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-RESET] ❌ Erro no reset: {ex.Message}");
             }
         }
     }

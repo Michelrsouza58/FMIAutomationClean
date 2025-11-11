@@ -56,9 +56,8 @@ namespace FMIAutomation.Views
                     StatusLabel.Text = "Online";
                     StatusLabel.TextColor = Color.FromArgb("#10B981");
                     
-                    // Botão para desconectar
-                    PowerToggleButton.Text = "🔌 Desconectar Dispositivo";
-                    PowerToggleButton.BackgroundColor = Color.FromArgb("#EF4444");
+                    // Botão power para desconectar (vermelho quando conectado)
+                    PowerToggleButton.BackgroundColor = Color.FromArgb("#EF4444"); // Vermelho para desconectar
                 }
                 else
                 {
@@ -66,9 +65,8 @@ namespace FMIAutomation.Views
                     StatusLabel.Text = "Offline";
                     StatusLabel.TextColor = Colors.Gray;
                     
-                    // Botão para conectar
-                    PowerToggleButton.Text = "⚡ Conectar Dispositivo";
-                    PowerToggleButton.BackgroundColor = Color.FromArgb("#10B981");
+                    // Botão power para conectar (verde quando desconectado)
+                    PowerToggleButton.BackgroundColor = Color.FromArgb("#10B981"); // Verde para conectar
                 }
             }
             

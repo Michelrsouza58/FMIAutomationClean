@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FMIAutomation.Views.ESP32SetupModal"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title=""
+             BackgroundColor="#80000000">  <!-- Semi-transparent background for modal effect -->
+    
+    <Grid>
+        <!-- Modal Container -->
+        <Frame BackgroundColor="White" 
+               CornerRadius="15" 
+               Margin="20" 
+               Padding="0" 
+               HasShadow="True" 
+               VerticalOptions="CenterAndExpand"
+               HorizontalOptions="FillAndExpand">
+            
+            <ScrollView>
+                <VerticalStackLayout Spacing="0">
+                    
+                    <!-- Header -->
+                    <Frame BackgroundColor="#3B5A7A" 
+                           CornerRadius="15,15,0,0" 
+                           Margin="0" 
+                           Padding="25,20">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="🎉 ESP32 Conectado!" 
+                                   FontSize="24" 
+                                   FontAttributes="Bold" 
+                                   TextColor="White" 
+                                   HorizontalOptions="Center" />
+                            <Label x:Name="DeviceNameLabel" 
+                                   Text="FMI-ESP32-BLE" 
+                                   FontSize="16" 
+                                   TextColor="White" 
+                                   HorizontalOptions="Center" 
+                                   Opacity="0.9" />
+                            <Label Text="Configure seu dispositivo para começar" 
+                                   FontSize="14" 
+                                   TextColor="White" 
+                                   HorizontalOptions="Center" 
+                                   Opacity="0.8" />
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Content -->
+                    <VerticalStackLayout Spacing="20" Padding="25">
+
+                        <!-- Nome Personalizado -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="📝 Nome Personalizado" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold" 
+                                   TextColor="#3B5A7A" />
+                            <Label Text="Dê um nome único para este ESP32 (ex: ESP32 Sala, ESP32 Quarto)" 
+                                   FontSize="12" 
+                                   TextColor="#6C757D" />
+                            <Frame BackgroundColor="#F8F9FA" 
+                                   BorderColor="#DEE2E6" 
+                                   HasShadow="False" 
+                                   CornerRadius="5" 
+                                   Padding="0">
+                                <Entry x:Name="CustomNameEntry" 
+                                       Placeholder="Nome personalizado (opcional)"
+                                       BackgroundColor="Transparent"
+                                       TextColor="#495057"
+                                       PlaceholderColor="#6C757D"
+                                       Margin="15,10" />
+                            </Frame>
+                        </VerticalStackLayout>
+
+                        <!-- Configurações Iniciais -->
+                        <VerticalStackLayout Spacing="15">
+                            <Label Text="⚙️ Configurações Iniciais" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold" 
+                                   TextColor="#3B5A7A" />
+
+                            <!-- Auto-Connect -->
+                            <Frame BackgroundColor="#F8F9FA" CornerRadius="8" Padding="15">
+                                <HorizontalStackLayout Spacing="15">
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="FillAndExpand">
+                                        <Label Text="🔄 Conexão Automática" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold" 
+                                               TextColor="#495057" />
+                                        <Label Text="Conectar automaticamente quando o ESP32 estiver disponível" 
+                                               FontSize="12" 
+                                               TextColor="#6C757D" />
+                                    </VerticalStackLayout>
+                                    <Switch x:Name="AutoConnectSwitch" 
+                                            OnColor="#3B5A7A" 
+                                            ThumbColor="White"
+                                            IsToggled="True" />
+                                </HorizontalStackLayout>
+                            </Frame>
+
+                            <!-- Notifications -->
+                            <Frame BackgroundColor="#F8F9FA" CornerRadius="8" Padding="15">
+                                <HorizontalStackLayout Spacing="15">
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="FillAndExpand">
+                                        <Label Text="🔔 Notificações" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold" 
+                                               TextColor="#495057" />
+                                        <Label Text="Receber alertas sobre status do dispositivo" 
+                                               FontSize="12" 
+                                               TextColor="#6C757D" />
+                                    </VerticalStackLayout>
+                                    <Switch x:Name="NotificationsSwitch" 
+                                            OnColor="#3B5A7A" 
+                                            ThumbColor="White"
+                                            IsToggled="True" />
+                                </HorizontalStackLayout>
+                            </Frame>
+                        </VerticalStackLayout>
+
+                        <!-- Próximos Passos -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="🚀 Próximos Passos" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold" 
+                                   TextColor="#3B5A7A" />
+                            
+                            <Frame BackgroundColor="#E3F2FD" BorderColor="#BBDEFB" CornerRadius="8" Padding="15">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Label Text="📶" FontSize="16" VerticalOptions="Center" />
+                                        <Label Text="Configurar WiFi no ESP32" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold" 
+                                               TextColor="#1976D2" 
+                                               VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="Configure as credenciais da sua rede WiFi para que o ESP32 possa se conectar à internet" 
+                                           FontSize="12" 
+                                           TextColor="#1976D2" 
+                                           Margin="26,0,0,0" />
+                                </VerticalStackLayout>
+                            </Frame>
+
+                            <Frame BackgroundColor="#F3E5F5" BorderColor="#E1BEE7" CornerRadius="8" Padding="15">
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Label Text="🎛️" FontSize="16" VerticalOptions="Center" />
+                                        <Label Text="Controle do Dispositivo" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold" 
+                                               TextColor="#7B1FA2" 
+                                               VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="Acesse os controles e monitoramento do seu ESP32" 
+                                           FontSize="12" 
+                                           TextColor="#7B1FA2" 
+                                           Margin="26,0,0,0" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </VerticalStackLayout>
+
+                        <!-- Botões -->
+                        <VerticalStackLayout Spacing="10" Margin="0,10,0,0">
+                            <Button x:Name="ConfigureWiFiButton"
+                                    Text="📶 Configurar WiFi Agora"
+                                    FontSize="16"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#3B5A7A"
+                                    TextColor="White"
+                                    CornerRadius="8"
+                                    HeightRequest="50"
+                                    Clicked="OnConfigureWiFiClicked" />
+
+                            <Button x:Name="SkipToControlButton"
+                                    Text="🎛️ Ir para Controles"
+                                    FontSize="14"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#3B5A7A"
+                                    BorderColor="#3B5A7A"
+                                    BorderWidth="1"
+                                    CornerRadius="8"
+                                    HeightRequest="45"
+                                    Clicked="OnSkipToControlClicked" />
+
+                            <Button x:Name="SaveAndCloseButton"
+                                    Text="💾 Salvar e Fechar"
+                                    FontSize="14"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#28A745"
+                                    BorderColor="#28A745"
+                                    BorderWidth="1"
+                                    CornerRadius="8"
+                                    HeightRequest="45"
+                                    Clicked="OnSaveAndCloseClicked" />
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Frame>
+    </Grid>
+</ContentPage>

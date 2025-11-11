@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -412,20 +412,20 @@
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="#2563EB" />
+        <Setter Property="Shell.BackgroundColor" Value="#3B5A7A" />
         <Setter Property="Shell.ForegroundColor" Value="White" />
         <Setter Property="Shell.TitleColor" Value="White" />
         <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
         <Setter Property="Shell.TabBarBackgroundColor" Value="White" />
-        <Setter Property="Shell.TabBarForegroundColor" Value="#2563EB" />
-        <Setter Property="Shell.TabBarTitleColor" Value="#2563EB" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="#3B5A7A" />
+        <Setter Property="Shell.TabBarTitleColor" Value="#3B5A7A" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="#718096" />
     </Style>
 
     <Style TargetType="NavigationPage">
-        <Setter Property="BarBackgroundColor" Value="#2563EB" />
+        <Setter Property="BarBackgroundColor" Value="#3B5A7A" />
         <Setter Property="BarTextColor" Value="White" />
         <Setter Property="IconColor" Value="White" />
     </Style>
@@ -438,7 +438,7 @@
     </Style>
 
     <!-- ========================================== -->
-    <!-- TEMA PERSONALIZADO - CORES DINÂMICAS -->
+    <!-- TEMA PERSONALIZADO - CORES DINAMICAS -->
     <!-- ========================================== -->
     
     <!-- Cores do Tema Claro -->
@@ -446,7 +446,7 @@
     <Color x:Key="AppCardLight">#FFFFFF</Color>
     <Color x:Key="AppTextLight">#111827</Color>
     <Color x:Key="AppSecondaryTextLight">#4B5563</Color>
-    <Color x:Key="AppAccentLight">#2563EB</Color>
+    <Color x:Key="AppAccentLight">#3B5A7A</Color>
     <Color x:Key="AppDangerLight">#DC2626</Color>
     <Color x:Key="AppSuccessLight">#059669</Color>
     <Color x:Key="AppWarningLight">#D97706</Color>
@@ -469,7 +469,7 @@
     <Color x:Key="AppInputDark">#475569</Color>
     <Color x:Key="AppPlaceholderDark">#64748B</Color>
 
-    <!-- Estilos Globais com Tema Dinâmico -->
+    <!-- Estilos Globais com Tema Din�mico -->
     <Style x:Key="AppFrameStyle" TargetType="Frame">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AppCardLight}, Dark={StaticResource AppCardDark}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource AppBorderLight}, Dark={StaticResource AppBorderDark}}" />
