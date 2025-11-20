@@ -59,12 +59,8 @@ namespace FMIAutomation.Views
             await SaveCurrentSettings();
             
             // Navegar para página de configuração WiFi
-            var wifiPage = new ESP32WiFiConfigPage(
-                Handler?.MauiContext?.Services.GetService<IBluetoothService>()!, 
-                _connectedDevice);
-            
+            var wifiPage = new ESP32WiFiConfigPage();
             await Navigation.PushModalAsync(wifiPage);
-            
             // Fechar este modal após navegar
             await CloseModal();
         }

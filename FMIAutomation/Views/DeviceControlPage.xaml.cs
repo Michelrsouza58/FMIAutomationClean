@@ -55,18 +55,18 @@ namespace FMIAutomation.Views
                     StatusDot.Fill = Color.FromArgb("#10B981");
                     StatusLabel.Text = "Online";
                     StatusLabel.TextColor = Color.FromArgb("#10B981");
-                    
                     // Botão power para desconectar (vermelho quando conectado)
                     PowerToggleButton.BackgroundColor = Color.FromArgb("#EF4444"); // Vermelho para desconectar
+                    PowerToggleButton.ImageSource = "icon_power.png"; // Garante que o ícone não muda
                 }
                 else
                 {
                     StatusDot.Fill = Colors.Gray;
                     StatusLabel.Text = "Offline";
                     StatusLabel.TextColor = Colors.Gray;
-                    
                     // Botão power para conectar (verde quando desconectado)
                     PowerToggleButton.BackgroundColor = Color.FromArgb("#10B981"); // Verde para conectar
+                    PowerToggleButton.ImageSource = "icon_power.png"; // Garante que o ícone não muda
                 }
             }
             

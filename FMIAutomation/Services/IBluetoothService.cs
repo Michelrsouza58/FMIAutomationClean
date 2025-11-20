@@ -86,6 +86,11 @@ namespace FMIAutomation.Services
         Task<bool> StopDiscoverableAsync();
         
         /// <summary>
+        /// Envia as credenciais WiFi para o ESP32 via BLE characteristic.
+        /// </summary>
+        Task<bool> SendWiFiCredentialsAsync(string ssid, string password);
+        
+        /// <summary>
         /// Evento disparado quando um novo dispositivo é descoberto
         /// </summary>
         event EventHandler<BluetoothDevice>? DeviceDiscovered;

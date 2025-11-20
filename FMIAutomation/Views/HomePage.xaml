@@ -16,212 +16,66 @@
                        FontAttributes="Bold" 
                        TextColor="#3B5A7A" 
                        HorizontalOptions="Center" />
-                
                 <Label Text="Dispositivos Conectados" 
                        FontSize="18" 
                        TextColor="{AppThemeBinding Light={StaticResource LoginTextLight}, Dark={StaticResource LoginTextDark}}" 
                        HorizontalOptions="Center" />
             </VerticalStackLayout>
-            
-            <!-- Grid de Dispositivos -->
-            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="20" ColumnSpacing="15">
-                
-                <!-- Dispositivo 1 - ESP32 Granja Suínos -->
-                <Frame x:Name="Device1Frame" 
-                       BackgroundColor="White" 
-                       CornerRadius="25" 
-                       Padding="20" 
-                       HasShadow="True"
-                       HeightRequest="160"
-                       Grid.Row="0" Grid.Column="0">
-                    <VerticalStackLayout Spacing="10">
-                        <!-- Status e Ícone -->
-                        <Grid>
-                            <Image Source="icon_generic.png" 
-                                   HeightRequest="50" 
-                                   WidthRequest="50" 
-                                   HorizontalOptions="Center"/>
-                            <!-- Bolinha de Status -->
-                            <Ellipse Fill="#4CAF50" 
-                                     WidthRequest="12" 
-                                     HeightRequest="12" 
-                                     HorizontalOptions="End" 
-                                     VerticalOptions="Start"
-                                     Margin="0,5,5,0"/>
-                        </Grid>
-                        
-                        <!-- Nome e Info -->
-                        <Label Text="ESP32 Suínos" 
-                               FontSize="16" 
-                               FontAttributes="Bold" 
-                               TextColor="#3B5A7A" 
-                               HorizontalOptions="Center"/>
-                        <Label Text="Online" 
-                               FontSize="12" 
-                               TextColor="#4CAF50" 
-                               HorizontalOptions="Center"/>
-                    </VerticalStackLayout>
-                    <Frame.GestureRecognizers>
-                        <TapGestureRecognizer x:Name="Device1Tap"/>
-                    </Frame.GestureRecognizers>
-                </Frame>
-                
-                <!-- Dispositivo 2 - ESP32 Granja Aves -->
-                <Frame x:Name="Device2Frame" 
-                       BackgroundColor="White" 
-                       CornerRadius="25" 
-                       Padding="20" 
-                       HasShadow="True"
-                       HeightRequest="160"
-                       Grid.Row="0" Grid.Column="1">
-                    <VerticalStackLayout Spacing="10">
-                        <!-- Status e Ícone -->
-                        <Grid>
-                            <Image Source="icon_generic.png" 
-                                   HeightRequest="50" 
-                                   WidthRequest="50" 
-                                   HorizontalOptions="Center"/>
-                            <!-- Bolinha de Status -->
-                            <Ellipse Fill="#757575" 
-                                     WidthRequest="12" 
-                                     HeightRequest="12" 
-                                     HorizontalOptions="End" 
-                                     VerticalOptions="Start"
-                                     Margin="0,5,5,0"/>
-                        </Grid>
-                        
-                        <!-- Nome e Info -->
-                        <Label Text="ESP32 Aves" 
-                               FontSize="16" 
-                               FontAttributes="Bold" 
-                               TextColor="#3B5A7A" 
-                               HorizontalOptions="Center"/>
-                        <Label Text="Offline" 
-                               FontSize="12" 
-                               TextColor="#757575" 
-                               HorizontalOptions="Center"/>
-                    </VerticalStackLayout>
-                    <Frame.GestureRecognizers>
-                        <TapGestureRecognizer x:Name="Device2Tap"/>
-                    </Frame.GestureRecognizers>
-                </Frame>
-                
-                <!-- Dispositivo 3 - ESP32 Controle Geral -->
-                <Frame x:Name="Device3Frame" 
-                       BackgroundColor="White" 
-                       CornerRadius="25" 
-                       Padding="20" 
-                       HasShadow="True"
-                       HeightRequest="160"
-                       Grid.Row="1" Grid.Column="0">
-                    <VerticalStackLayout Spacing="10">
-                        <!-- Status e Ícone -->
-                        <Grid>
-                            <Image Source="icon_generic.png" 
-                                   HeightRequest="50" 
-                                   WidthRequest="50" 
-                                   HorizontalOptions="Center"/>
-                            <!-- Bolinha de Status -->
-                            <Ellipse Fill="#4CAF50" 
-                                     WidthRequest="12" 
-                                     HeightRequest="12" 
-                                     HorizontalOptions="End" 
-                                     VerticalOptions="Start"
-                                     Margin="0,5,5,0"/>
-                        </Grid>
-                        
-                        <!-- Nome e Info -->
-                        <Label Text="Controle Geral" 
-                               FontSize="16" 
-                               FontAttributes="Bold" 
-                               TextColor="#3B5A7A" 
-                               HorizontalOptions="Center"/>
-                        <Label Text="Online" 
-                               FontSize="12" 
-                               TextColor="#4CAF50" 
-                               HorizontalOptions="Center"/>
-                    </VerticalStackLayout>
-                    <Frame.GestureRecognizers>
-                        <TapGestureRecognizer x:Name="Device3Tap"/>
-                    </Frame.GestureRecognizers>
-                </Frame>
-                
-                <!-- Dispositivo 4 - ESP32 Monitoramento -->
-                <Frame x:Name="Device4Frame" 
-                       BackgroundColor="White" 
-                       CornerRadius="25" 
-                       Padding="20" 
-                       HasShadow="True"
-                       HeightRequest="160"
-                       Grid.Row="1" Grid.Column="1">
-                    <VerticalStackLayout Spacing="10">
-                        <!-- Status e Ícone -->
-                        <Grid>
-                            <Image Source="icon_generic.png" 
-                                   HeightRequest="50" 
-                                   WidthRequest="50" 
-                                   HorizontalOptions="Center"/>
-                            <!-- Bolinha de Status -->
-                            <Ellipse Fill="#4CAF50" 
-                                     WidthRequest="12" 
-                                     HeightRequest="12" 
-                                     HorizontalOptions="End" 
-                                     VerticalOptions="Start"
-                                     Margin="0,5,5,0"/>
-                        </Grid>
-                        
-                        <!-- Nome e Info -->
-                        <Label Text="Monitoramento" 
-                               FontSize="16" 
-                               FontAttributes="Bold" 
-                               TextColor="#3B5A7A" 
-                               HorizontalOptions="Center"/>
-                        <Label Text="Online" 
-                               FontSize="12" 
-                               TextColor="#4CAF50" 
-                               HorizontalOptions="Center"/>
-                    </VerticalStackLayout>
-                    <Frame.GestureRecognizers>
-                        <TapGestureRecognizer x:Name="Device4Tap"/>
-                    </Frame.GestureRecognizers>
-                </Frame>
-                
-            </Grid>
-            
-            <!-- Info adicional -->
-            <Frame BackgroundColor="#E2E8F0" 
-                   CornerRadius="15" 
-                   Padding="15" 
-                   Margin="0,20,0,0"
-                   HasShadow="False">
-                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                    <Label Text="ℹ️" FontSize="18"/>
-                    <Label Text="Toque em um dispositivo para controlá-lo" 
-                           FontSize="14" 
-                           TextColor="#3B5A7A" 
-                           VerticalOptions="Center"/>
-                </HorizontalStackLayout>
-            </Frame>
-            
-        </VerticalStackLayout>
-        </ScrollView>
-        
-        <!-- Botão Flutuante para Adicionar Dispositivo -->
+
+            <!-- Lista dinâmica de dispositivos reais -->
+            <CollectionView x:Name="DevicesCollectionView"
+                         ItemsSource="{Binding Devices}"
+                         SelectionMode="Single"
+                         Margin="0,0,0,20">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BackgroundColor="White"
+                               CornerRadius="25"
+                               Padding="20"
+                               HasShadow="True"
+                               HeightRequest="160">
+                            <VerticalStackLayout Spacing="10">
+                                <Grid>
+                                    <Image Source="icon_generic.png"
+                                           HeightRequest="50"
+                                           WidthRequest="50"
+                                           HorizontalOptions="Center"/>
+                                    <Ellipse Fill="{Binding StatusColor}"
+                                             WidthRequest="12"
+                                             HeightRequest="12"
+                                             HorizontalOptions="End"
+                                             VerticalOptions="Start"
+                                             Margin="0,5,5,0"/>
+                                </Grid>
+                                <Label Text="{Binding Name}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#3B5A7A"
+                                       HorizontalOptions="Center"/>
+                                <Label Text="{Binding StatusText}"
+                                       FontSize="12"
+                                       TextColor="{Binding StatusColor}"
+                                       HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        <!-- Botão flutuante de adicionar -->
         <Button x:Name="AddDeviceFloatingButton"
-                Text="+"
-                FontSize="28"
-                FontAttributes="Bold"
-                BackgroundColor="#3B5A7A"
-                TextColor="White"
-                CornerRadius="30"
-                WidthRequest="60"
-                HeightRequest="60"
-                HorizontalOptions="End"
-                VerticalOptions="End"
-                Margin="0,0,20,100">
-            <Button.Shadow>
-                <Shadow Brush="Black" Offset="3,3" Radius="10" Opacity="0.3"/>
-            </Button.Shadow>
-        </Button>
+            Text="+"
+            FontSize="32"
+            WidthRequest="50"
+            HeightRequest="50"
+            CornerRadius="25"
+            BackgroundColor="#3B5A7A"
+            TextColor="White"
+            VerticalOptions="End"
+            HorizontalOptions="End"
+            Margin="0,0,10,10"
+            Shadow="{OnPlatform WinUI={x:Null}, Default={Shadow Brush=Black, Opacity=0.3, Radius=8, Offset='0,4'}}"
+            Clicked="OnAddDeviceFloatingButtonClicked" />
+    </VerticalStackLayout>
+    </ScrollView>
     </Grid>
 </ContentPage>

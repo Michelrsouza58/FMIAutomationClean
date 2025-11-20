@@ -12,34 +12,45 @@ namespace FMIAutomation.Views
         private readonly IDeviceStorageService _deviceStorage;
         private PairingRequestEventArgs? _currentPairingRequest;
         
-        public BluetoothDevicesPage(IBluetoothService bluetoothService, IPermissionService permissionService, IBluetoothPairingService pairingService, IDeviceStorageService deviceStorage)
+        public BluetoothDevicesPage(bool startScanOnAppear = false)
         {
             InitializeComponent();
-            
-            _bluetoothService = bluetoothService;
-            _permissionService = permissionService;
-            _pairingService = pairingService;
-            _deviceStorage = deviceStorage;
-            
-            // Configurar eventos de pareamento
-            _pairingService.PairingRequested += OnPairingRequested;
-            _pairingService.PairingCompleted += OnPairingCompleted;
-            
+
+            // Obter serviços via DependencyService
+            _bluetoothService = DependencyService.Get<IBluetoothService>() ?? new BluetoothService();
+            _permissionService = DependencyService.Get<IPermissionService>() ?? new PermissionService();
+            _pairingService = DependencyService.Get<IBluetoothPairingService>();
+            _deviceStorage = DependencyService.Get<IDeviceStorageService>() ?? new DeviceStorageService();
+
+
+            // Configurar eventos de pareamento (apenas se o serviço está disponível)
+            if (_pairingService != null)
+            {
+                _pairingService.PairingRequested += OnPairingRequested;
+                _pairingService.PairingCompleted += OnPairingCompleted;
+            }
+
             // Configurar evento de primeira conexão ESP32
             _bluetoothService.FirstConnectionEstablished += OnFirstConnectionEstablished;
             _bluetoothService.ShowWiFiConfig += OnShowWiFiConfig;
-            
+
             // Criar ViewModel com os serviços injetados
             var vm = new ViewModels.BluetoothDevicesViewModel(_bluetoothService, _permissionService);
             this.BindingContext = vm;
-            
+
             // Configurar evento do botão de scan ESP32
             ScanDevicesBtn.Clicked += async (s, e) => await StartESP32Scan();
-            
+
             // Inscrever-se para mudanças de tema
             ThemeService.ThemeChanged += OnThemeChanged;
+
+            // Iniciar scan automaticamente se solicitado
+            if (startScanOnAppear)
+            {
+                MainThread.BeginInvokeOnMainThread(async () => await StartESP32Scan());
+            }
             
-            LoadMockDevices();
+
         }
 
         private void OnThemeChanged(object? sender, ThemeService.AppTheme newTheme)
@@ -63,9 +74,13 @@ namespace FMIAutomation.Views
             _bluetoothService.DeviceDiscovered -= OnDeviceDiscovered;
             _bluetoothService.ScanStatusChanged -= OnScanStatusChanged;
             
-            // Desconectar eventos de pareamento
-            _pairingService.PairingRequested -= OnPairingRequested;
-            _pairingService.PairingCompleted -= OnPairingCompleted;
+
+            // Desconectar eventos de pareamento (apenas se o serviço está disponível)
+            if (_pairingService != null)
+            {
+                _pairingService.PairingRequested -= OnPairingRequested;
+                _pairingService.PairingCompleted -= OnPairingCompleted;
+            }
             
             // Desconectar evento de primeira conexão
             _bluetoothService.FirstConnectionEstablished -= OnFirstConnectionEstablished;
@@ -178,38 +193,7 @@ namespace FMIAutomation.Views
             }
         }
 
-        private void LoadMockDevices()
-        {
-            // Inicializar lista de dispositivos conectados
-            _connectedDevices = new List<BluetoothDevice>
-            {
-                new BluetoothDevice 
-                { 
-                    Name = "Dispositivo ESP32", 
-                    Address = "AA:BB:CC:DD:EE:FF", 
-                    IsPaired = true, 
-                    IsConnected = true,
-                    DeviceType = Models.BluetoothDeviceType.Computer
-                }
-            };
-            
-            // Inicializar lista de dispositivos disponíveis
-            _availableDevices = new List<BluetoothDevice>();
-            
-            // Configurar ItemsSources
-            ConnectedDevicesCollection.ItemsSource = _connectedDevices;
-            AvailableDevicesCollection.ItemsSource = _availableDevices;
-            
-            // Se não há dispositivos conectados, mostrar estado vazio
-            if (!_connectedDevices.Any())
-            {
-                EmptyStateSection.IsVisible = true;
-            }
-            else
-            {
-                EmptyStateSection.IsVisible = false;
-            }
-        }
+
         
         private void OnDeviceDiscovered(object? sender, Models.BluetoothDevice device)
         {
@@ -976,64 +960,22 @@ namespace FMIAutomation.Views
             }
         }
 
-        private async void OnResetBluetoothClicked(object sender, EventArgs e)
+
+        // Pull-to-refresh implementation for device list
+        private async void OnDeviceListRefresh(object sender, EventArgs e)
         {
             try
             {
-                System.Diagnostics.Debug.WriteLine("[RESET-BTN] 🔄 Usuário solicitou reset do Bluetooth");
-                
-                ResetBluetoothBtn.IsEnabled = false;
-                ResetBluetoothBtn.Text = "⏳";
-                
-                // Mostrar loading
-                await MainThread.InvokeOnMainThreadAsync(async () =>
+                System.Diagnostics.Debug.WriteLine("[REFRESH] Pull-to-refresh acionado");
+                await StartESP32Scan();
+                if (sender is RefreshView refreshView)
                 {
-                    await DisplayAlert("🔄 Resetando", 
-                        "Limpando conexões e cache do Bluetooth...", 
-                        "OK");
-                });
-                
-                // Executar reset
-                await _bluetoothService.ResetBluetoothConnectionAsync();
-                
-                // Atualizar UI
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    // Limpar listas através do ViewModel
-                    if (this.BindingContext is ViewModels.BluetoothDevicesViewModel vm)
-                    {
-                        vm.DiscoveredDevices.Clear();
-                        vm.PairedDevices.Clear();
-                    }
-                    
-                    // Esconder status de scan
-                    ScanStatusFrame.IsVisible = false;
-                });
-                
-                await MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await DisplayAlert("✅ Reset Completo", 
-                        "Bluetooth resetado com sucesso!\nTente buscar dispositivos novamente.", 
-                        "OK");
-                });
-                
-                System.Diagnostics.Debug.WriteLine("[RESET-BTN] ✅ Reset finalizado com sucesso");
+                    refreshView.IsRefreshing = false;
+                }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[RESET-BTN] ❌ Erro durante reset: {ex.Message}");
-                
-                await MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await DisplayAlert("❌ Erro", 
-                        $"Falha no reset: {ex.Message}", 
-                        "OK");
-                });
-            }
-            finally
-            {
-                ResetBluetoothBtn.IsEnabled = true;
-                ResetBluetoothBtn.Text = "🔄";
+                System.Diagnostics.Debug.WriteLine($"[REFRESH] Erro: {ex.Message}");
             }
         }
 

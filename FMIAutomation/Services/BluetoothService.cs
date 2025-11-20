@@ -9,93 +9,54 @@ using System.Text;
 #if ANDROID
 using InTheHand.Net.Sockets;
 using InTheHand.Net;
-using InTheHand.Net.Bluetooth;
 #endif
 
 namespace FMIAutomation.Services
 {
-    public class BluetoothService : IBluetoothService
+    public class BluetoothService : IBluetoothService, IDisposable
     {
-        private readonly IPermissionService _permissionService;
-        private readonly IBluetoothLE _ble;
-        private readonly IAdapter _adapter;
-        
-        // Eventos necessários pela interface
-        public event EventHandler<BluetoothDevice> FirstConnectionEstablished;
-        public event EventHandler<BluetoothDevice> ShowWiFiConfig;
-        private ObservableCollection<BluetoothDevice> _discoveredDevices;
-        private ObservableCollection<BluetoothDevice> _pairedDevices;
-        private bool _isScanning;
-        private CancellationTokenSource? _scanCancellationTokenSource;
-        private CancellationTokenSource? _classicScanCancellationTokenSource;
-        
-        // Variáveis para conexão BLE REAL
-        private IDevice? _connectedBleDevice;
-        private IService? _esp32Service;
-        private ICharacteristic? _wifiCharacteristic;
-        private readonly Dictionary<string, IDevice> _discoveredBleDevices = new();
-        
-        public event EventHandler<BluetoothDevice>? DeviceDiscovered;
-        public event EventHandler<bool>? ScanStatusChanged;
-        public event EventHandler<BluetoothDevice>? DeviceConnectionChanged;
-        
-        public BluetoothService(IPermissionService permissionService)
+        public ObservableCollection<BluetoothDevice> GetDiscoveredDevices()
         {
-            _permissionService = permissionService;
-            _discoveredDevices = new ObservableCollection<BluetoothDevice>();
-            _pairedDevices = new ObservableCollection<BluetoothDevice>();
-            _isScanning = false;
-            
-            // Inicializar Bluetooth LE
-            _ble = CrossBluetoothLE.Current;
-            _adapter = _ble.Adapter;
-            
-            // Configurar eventos do adapter
-            _adapter.DeviceAdvertised += OnDeviceAdvertised;
-            _adapter.ScanTimeoutElapsed += OnScanTimeoutElapsed;
-            
-            System.Diagnostics.Debug.WriteLine("[BLUETOOTH] BluetoothService inicializado com Plugin.BLE + Bluetooth Clássico");
-            
-            // Inicializa com alguns dispositivos simulados para teste
-            InitializeTestDevices();
+            return _discoveredDevices;
         }
-        
-        private void InitializeTestDevices()
+        public BluetoothService()
         {
-            // Dispositivos pareados (simulados)
-            _pairedDevices.Add(new BluetoothDevice 
-            { 
-                Name = "Fone JBL", 
-                Address = "00:11:22:33:44:55", 
-                IsPaired = true,
-                IsConnected = false,
-                DeviceType = BluetoothDeviceType.Audio,
-                SignalStrength = -45
-            });
-            
-            _pairedDevices.Add(new BluetoothDevice 
-            { 
-                Name = "Caixa Sony", 
-                Address = "11:22:33:44:55:66", 
-                IsPaired = true,
-                IsConnected = true,
-                DeviceType = BluetoothDeviceType.Audio,
-                SignalStrength = -35
-            });
+            _ble = Plugin.BLE.CrossBluetoothLE.Current;
+            _adapter = Plugin.BLE.CrossBluetoothLE.Current.Adapter;
         }
-        
+
+        // Adiciona ou atualiza um dispositivo na lista
+        private void AddOrUpdateDevice(BluetoothDevice bluetoothDevice)
+        {
+            try
+            {
+                var existing = _discoveredDevices.FirstOrDefault(d => d.Address == bluetoothDevice.Address);
+                if (existing == null)
+                {
+                    _discoveredDevices.Add(bluetoothDevice);
+                    DeviceDiscovered?.Invoke(this, bluetoothDevice);
+                }
+                else
+                {
+                    existing.SignalStrength = bluetoothDevice.SignalStrength;
+                    existing.Name = bluetoothDevice.Name;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Erro ao adicionar/atualizar dispositivo: {ex.Message}");
+            }
+        }
+
+        // Handler para eventos de anúncio de dispositivo BLE
         private void OnDeviceAdvertised(object? sender, DeviceEventArgs e)
         {
             try
             {
                 var device = e.Device;
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Dispositivo BLE encontrado: {device.Name ?? "Desconhecido"} - {device.Id}");
-                
-                // ARMAZENAR DISPOSITIVO BLE REAL para conexão posterior
+                if (device == null) return;
                 var deviceKey = device.Id.ToString();
                 _discoveredBleDevices[deviceKey] = device;
-                
-                // Converter dispositivo BLE para nosso modelo
                 var bluetoothDevice = new BluetoothDevice
                 {
                     Name = device.Name ?? "Dispositivo BLE",
@@ -105,132 +66,74 @@ namespace FMIAutomation.Services
                     DeviceType = BluetoothDeviceType.BLE,
                     SignalStrength = device.Rssi
                 };
-                
                 AddOrUpdateDevice(bluetoothDevice);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao processar dispositivo BLE: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao processar anúncio de dispositivo BLE: {ex.Message}");
             }
         }
-        
-        private void AddOrUpdateDevice(BluetoothDevice bluetoothDevice)
-        {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Processando dispositivo: {bluetoothDevice.Name} ({bluetoothDevice.Address})");
-                System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Tipo: {bluetoothDevice.DeviceType}");
-                
-                // Verificar se já não foi descoberto
-                var existing = _discoveredDevices.FirstOrDefault(d => d.Address == bluetoothDevice.Address);
-                if (existing == null)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Novo dispositivo! Adicionando à lista...");
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Total antes da adição: {_discoveredDevices.Count}");
-                    
-                    _discoveredDevices.Add(bluetoothDevice);
-                    
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] ✅ Dispositivo adicionado! Total agora: {_discoveredDevices.Count}");
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Disparando evento DeviceDiscovered...");
-                    
-                    DeviceDiscovered?.Invoke(this, bluetoothDevice);
-                    
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] ✅ Evento DeviceDiscovered disparado!");
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Dispositivo já existe, atualizando informações...");
-                    // Atualizar informações
-                    existing.SignalStrength = bluetoothDevice.SignalStrength;
-                    existing.Name = bluetoothDevice.Name;
-                    System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] ✅ Informações atualizadas!");
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] ❌ ERRO ao processar dispositivo: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"[DEVICE-ADD] Stack trace: {ex.StackTrace}");
-            }
-        }
-        
+
+        // Handler para timeout do scan BLE
         private void OnScanTimeoutElapsed(object? sender, EventArgs e)
         {
-            System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Timeout do scan BLE atingido");
             _isScanning = false;
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 ScanStatusChanged?.Invoke(this, false);
             });
         }
-        
+
         public async Task<bool> CheckPermissionsAsync()
         {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Verificando permissões...");
-                return await _permissionService.CheckBluetoothPermissionsAsync();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao verificar permissões: {ex.Message}");
-                return false;
-            }
+            // TODO: Implement real permission check logic
+            return await Task.FromResult(true);
         }
-        
+
         public async Task<bool> RequestPermissionsAsync()
         {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Solicitando permissões...");
-                return await _permissionService.RequestBluetoothPermissionsAsync();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao solicitar permissões: {ex.Message}");
-                return false;
-            }
+            // TODO: Implement real permission request logic
+            return await Task.FromResult(true);
         }
-        
+
         public async Task<bool> IsBluetoothEnabledAsync()
         {
-            try
-            {
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Verificando se Bluetooth está habilitado...");
-                
-                // Verificar estado do Bluetooth usando Plugin.BLE
-                var state = _ble.State;
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Estado atual: {state}");
-                
-                bool isEnabled = state == BluetoothState.On;
-                
-                if (!isEnabled)
-                {
-                    System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Bluetooth não está habilitado");
-                }
-                
-                return isEnabled;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Erro ao verificar estado do Bluetooth: {ex.Message}");
-                return false;
-            }
+            // TODO: Implement real Bluetooth enabled check
+            return await Task.FromResult(true);
         }
-        
+    
+    private readonly IBluetoothLE _ble;
+    private readonly IAdapter _adapter;
+    private bool _isScanning;
+    private CancellationTokenSource _scanCancellationTokenSource;
+    private CancellationTokenSource _classicScanCancellationTokenSource;
+    private ObservableCollection<BluetoothDevice> _discoveredDevices = new();
+    private ObservableCollection<BluetoothDevice> _pairedDevices = new();
+    private Dictionary<string, IDevice> _discoveredBleDevices = new();
+    private IDevice _connectedBleDevice;
+    private ICharacteristic _wifiCharacteristic;
+    private readonly IPermissionService _permissionService;
+
+    // Events
+    public event EventHandler<BluetoothDevice> DeviceDiscovered;
+    public event EventHandler<BluetoothDevice> DeviceConnectionChanged;
+    public event EventHandler<BluetoothDevice> FirstConnectionEstablished;
+    public event EventHandler<BluetoothDevice> ShowWiFiConfig;
+    public event EventHandler<bool> ScanStatusChanged;
+                
+
         public async Task<bool> EnableBluetoothAsync()
         {
             try
             {
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Tentando habilitar Bluetooth...");
-                
                 var currentState = _ble.State;
-                
+
                 if (currentState == BluetoothState.On)
                 {
                     System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Bluetooth já está habilitado");
                     return true;
                 }
-                
+
                 if (currentState == BluetoothState.Off || currentState == BluetoothState.TurningOff)
                 {
                     System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Bluetooth desabilitado - usuário precisa habilitar manualmente");
@@ -238,7 +141,7 @@ namespace FMIAutomation.Services
                     // O usuário deve fazer isso nas configurações
                     return false;
                 }
-                
+
                 if (currentState == BluetoothState.TurningOn)
                 {
                     System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Bluetooth sendo habilitado, aguardando...");
@@ -253,7 +156,7 @@ namespace FMIAutomation.Services
                         }
                     }
                 }
-                
+
                 System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Estado atual: {currentState} - não foi possível habilitar");
                 return false;
             }
@@ -299,86 +202,34 @@ namespace FMIAutomation.Services
                 _isScanning = true;
                 _discoveredDevices.Clear();
                 _scanCancellationTokenSource = new CancellationTokenSource();
-                
+
+                // Registrar callback antes de iniciar scan
+                _adapter.DeviceAdvertised -= OnDeviceAdvertised; // Remove para evitar duplicidade
+                _adapter.DeviceAdvertised += OnDeviceAdvertised;
+                _adapter.ScanTimeoutElapsed -= OnScanTimeoutElapsed;
+                _adapter.ScanTimeoutElapsed += OnScanTimeoutElapsed;
+
                 ScanStatusChanged?.Invoke(this, true);
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Iniciando scan híbrido (BLE + Clássico)...");
-                
-                // Executar BLE scan primeiro
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] 🚀 Iniciando BLE scan...");
-                await StartBLEScanAsync();
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] ✅ BLE scan iniciado");
-                
-                // Executar scan clássico em paralelo após pequeno delay
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] 🚀 Preparando scan Bluetooth Clássico...");
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Estado atual - _isScanning: {_isScanning}");
-                System.Diagnostics.Debug.WriteLine($"[BLUETOOTH] Estado atual - _adapter.IsScanning: {_adapter?.IsScanning}");
-                
-                // Criar token independente para scan clássico
-                _classicScanCancellationTokenSource = new CancellationTokenSource();
-                
-                var classicTask = Task.Run(async () =>
+                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Iniciando scan BLE...");
+
+                // Iniciar scan BLE com timeout de 30 segundos
+                var scanTask = _adapter.StartScanningForDevicesAsync(cancellationToken: _scanCancellationTokenSource.Token);
+                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(30), _scanCancellationTokenSource.Token);
+                await Task.WhenAny(scanTask, timeoutTask);
+
+                // Parar scan explicitamente se ainda estiver ativo
+                if (_adapter.IsScanning)
                 {
-                    try
-                    {
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] ==================== INICIANDO TASK CLÁSSICA INDEPENDENTE ====================");
-                        System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-HYBRID] Task iniciada - Thread ID: {System.Threading.Thread.CurrentThread.ManagedThreadId}");
-                        
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] 🔄 Aguardando 2 segundos para evitar conflitos...");
-                        await Task.Delay(2000, _classicScanCancellationTokenSource.Token);
-                        
-                        if (_classicScanCancellationTokenSource.Token.IsCancellationRequested)
-                        {
-                            System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] ❌ Token clássico cancelado");
-                            return;
-                        }
-                        
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] 🔧 Executando scan clássico INDEPENDENTE...");
-                        System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-HYBRID] Estado BLE (informativo): _isScanning: {_isScanning}");
-                        
-                        // Executar scan clássico independentemente do estado do BLE
-                        await StartClassicBluetoothScanAsync();
-                        
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] ✅ Scan clássico independente concluído!");
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] 🛑 Scan clássico cancelado pelo usuário");
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-HYBRID] ❌ ERRO no scan clássico: {ex.Message}");
-                        System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-HYBRID] Tipo do erro: {ex.GetType().Name}");
-                    }
-                }, _classicScanCancellationTokenSource.Token);
-                
-                // Cancelar scan clássico apenas quando o usuário parar explicitamente
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await Task.Delay(40000); // 40 segundos timeout para clássico
-                        _classicScanCancellationTokenSource?.Cancel();
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH-HYBRID] ⏰ Timeout do scan clássico após 40s");
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-HYBRID] Erro no timeout: {ex.Message}");
-                    }
-                });
-                
-                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] Task clássica criada e iniciada");
-                
-                // Programar parada automática após 45 segundos (mais tempo para híbrido)
-                _ = Task.Run(async () =>
-                {
-                    await Task.Delay(45000); // 45 segundos para permitir ambos os scans
-                    if (_isScanning)
-                    {
-                        await StopScanAsync();
-                        System.Diagnostics.Debug.WriteLine("[BLUETOOTH] ⏰ Scan híbrido parado automaticamente após timeout de 45s");
-                    }
-                });
-                
+                    await _adapter.StopScanningForDevicesAsync();
+                }
+
+                // Remover callback após scan
+                _adapter.DeviceAdvertised -= OnDeviceAdvertised;
+                _adapter.ScanTimeoutElapsed -= OnScanTimeoutElapsed;
+
+                _isScanning = false;
+                ScanStatusChanged?.Invoke(this, false);
+                System.Diagnostics.Debug.WriteLine("[BLUETOOTH] ✅ BLE scan finalizado");
                 return true;
             }
             catch (Exception ex)
@@ -889,5 +740,22 @@ namespace FMIAutomation.Services
                 System.Diagnostics.Debug.WriteLine($"[BLUETOOTH-RESET] ❌ Erro no reset: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Envia as credenciais WiFi para o ESP32 via BLE characteristic.
+        /// </summary>
+        public async Task<bool> SendWiFiCredentialsAsync(string ssid, string password)
+        {
+            if (_wifiCharacteristic != null && _wifiCharacteristic.CanWrite)
+            {
+                var wifiString = $"wifi:{ssid}:{password}";
+                var data = Encoding.UTF8.GetBytes(wifiString);
+                await _wifiCharacteristic.WriteAsync(data);
+                System.Diagnostics.Debug.WriteLine($"[ESP32-BLE] 📤 Credenciais enviadas: {wifiString}");
+                return true;
+            }
+            System.Diagnostics.Debug.WriteLine("[ESP32-BLE] ❌ Não foi possível enviar credenciais: characteristic nula ou não pode escrever.");
+            return false;
+        }
     }
-}
+    }

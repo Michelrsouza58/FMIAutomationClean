@@ -1,5 +1,6 @@
 using Microsoft.Maui.Controls;
 using FMIAutomation.Services;
+using FMIAutomation.ViewModels;
 
 namespace FMIAutomation.Views
 {
@@ -11,15 +12,10 @@ namespace FMIAutomation.Views
             
             // Inscrever-se para mudanças de tema
             ThemeService.ThemeChanged += OnThemeChanged;
-            
-            // Configurar eventos de toque nos dispositivos
-            Device1Tap.Tapped += async (s, e) => await NavigateToDeviceControl("ESP32 Suínos", true);
-            Device2Tap.Tapped += async (s, e) => await NavigateToDeviceControl("ESP32 Aves", false);
-            Device3Tap.Tapped += async (s, e) => await NavigateToDeviceControl("Controle Geral", true);
-            Device4Tap.Tapped += async (s, e) => await NavigateToDeviceControl("Monitoramento", true);
-            
-            // Configurar botão flutuante para adicionar dispositivo
-            AddDeviceFloatingButton.Clicked += async (s, e) => await NavigateToBluetoothScan();
+
+
+            // Definir BindingContext para ViewModel
+            this.BindingContext = new HomePageViewModel();
         }
 
         private void OnThemeChanged(object? sender, ThemeService.AppTheme newTheme)
@@ -36,6 +32,12 @@ namespace FMIAutomation.Views
             base.OnDisappearing();
             // Desinscrever-se do evento para evitar vazamentos de memória
             ThemeService.ThemeChanged -= OnThemeChanged;
+        }
+
+        private async void OnAddDeviceFloatingButtonClicked(object sender, EventArgs e)
+        {
+            // Navega para a página de pesquisa de dispositivos e inicia o scan
+            await Navigation.PushAsync(new BluetoothDevicesPage(startScanOnAppear: true));
         }
 
         private async Task NavigateToDeviceControl(string deviceName, bool isOnline)
